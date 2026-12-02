@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Framecut — Local Zero-Watermark Screen Recorder Studio</title>
+  <meta name="description" content="Record screen, tab, webcam PiP, and audio 100% locally in your browser with zero watermark, zero upload limits, trim window, and chapter cue exports." />
+  <meta property="og:title" content="Framecut — Local Zero-Watermark Screen Recorder Studio" />
+  <meta property="og:description" content="Broadcast-grade browser screen recorder. Zero uploads, zero subscriptions, free unlimited WebM export." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-header">
+      <div class="brand-group">
+        <img class="brand-mark" src="./icon.svg" alt="Framecut logo" width="38" height="38" />
+        <div class="brand-titles">
+          <h1>Framecut</h1>
+          <p class="brand-subtitle">Local zero-watermark screen recorder &amp; chapter trim studio</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill"><span class="dot-teal" aria-hidden="true"></span>Local-only · Zero uploads</span>
+        <span id="proBadge" class="status-pill pro-active-pill" hidden>PRO ACTIVE</span>
+        <button id="openProBtn" type="button" class="btn teal">Unlock Pro — $14.99</button>
+        <a class="btn" href="./privacy.html">Privacy</a>
+      </div>
+    </header>
+
+    <main class="console-grid">
+      <section class="stage-column" aria-label="Broadcast Monitor and Trim Deck">
+        <section class="panel monitor-panel">
+          <div class="monitor-hud">
+            <div class="tally-cluster">
+              <span id="tallyChip" class="tally-chip" data-state="idle">
+                <span class="tally-dot" aria-hidden="true"></span>
+                <span id="tallyLabel">STANDBY</span>
+              </span>
+              <span id="timecodeReadout" class="mono-readout timecode-main">00:00.0</span>
+            </div>
+            <div class="hud-meta">
+              <span id="specReadout">1280×720 · 30 fps</span>
+              <span id="sizeReadout">Est. 0.0 MB</span>
+              <button id="stageModeSwitch" type="button" class="btn sm" hidden>Live Monitor</button>
+            </div>
+          </div>
+
+          <div class="monitor-well">
+            <canvas id="stageCanvas" width="1280" height="720" aria-label="Live broadcast recording monitor"></canvas>
+            <video id="reviewPlayer" controls playsinline hidden></video>
+          </div>
+
+          <div class="transport-deck">
+            <button id="recordBtn" type="button" class="btn tally" data-recording="false">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <circle cx="8" cy="8" r="5" fill="currentColor" stroke="none"/>
+              </svg>
+              <span id="recordBtnLabel">Start Recording</span>
+            </button>
+            <button id="pauseBtn" type="button" class="btn" disabled>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M5.5 3.5V12.5M10.5 3.5V12.5" stroke-linecap="round"/>
+              </svg>
+              <span id="pauseBtnLabel">Pause</span>
+            </button>
+            <button id="keyframeBtn" type="button" class="btn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="2.2" y="3.2" width="11.6" height="9.6" rx="2"/>
+                <circle cx="8" cy="8" r="2.2"/>
+              </svg>
+              Save PNG Keyframe
+            </button>
+            <button id="downloadBtn" type="button" class="btn teal" disabled>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M8 2.5V10.5M5 7.8L8 10.8L11 7.8M3 13.2H13" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Download WebM
+            </button>
+            <span id="transportFeedback" class="transport-feedback" role="status" aria-live="polite">Demo stage armed · Ready</span>
+          </div>
+        </section>
+
+        <section class="panel trim-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              Trim &amp; Chapter Cues
+              <span id="trimProTag" class="pro-tag">Pro Export</span>
+            </h2>
+            <span id="trimWindowReadout" class="mono-readout">00:00.0 -&gt; 00:00.0 (00:00.0)</span>
+          </div>
+
+          <div class="trim-grid">
+            <label class="range-block" for="trimStartRange">
+              <span class="range-label-row">
+                <span>Trim In</span>
+                <span id="trimStartReadout" class="mono-readout">00:00.0</span>
+              </span>
+              <input id="trimStartRange" type="range" min="0" max="10" step="0.1" value="0" />
+            </label>
+            <label class="range-block" for="trimEndRange">
+              <span class="range-label-row">
+                <span>Trim Out</span>
+                <span id="trimEndReadout" class="mono-readout">00:00.0</span>
+              </span>
+              <input id="trimEndRange" type="range" min="0" max="10" step="0.1" value="0" />
+            </label>
+          </div>
+
+          <div class="field-row">
+            <input id="cueLabelInput" class="field grow" type="text" maxlength="80" placeholder="Chapter cue label (e.g. Intro Walkthrough)" aria-label="Chapter cue label" />
+            <button id="addCueBtn" type="button" class="btn">Add Cue at Current Time</button>
+          </div>
+
+          <div id="cueList" class="cue-list">
+            <p class="empty-state">No chapter cues added yet. Add markers during or after recording.</p>
+          </div>
+
+          <div class="export-bar">
+            <button id="exportCuesBtn" type="button" class="btn">Export Chapters (.vtt)</button>
+            <button id="exportNotesBtn" type="button" class="btn">Export Notes (.md)</button>
+            <button id="exportTrimBtn" type="button" class="btn">Export Cut Spec (.json)</button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="inspector-column" aria-label="Capture and Inspector Controls">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Capture &amp; Audio Mix</h2>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">Video Source</span>
+            <div class="segmented-grid">
+              <button id="sourceDemoBtn" type="button" class="btn active">Synthetic Demo</button>
+              <button id="sourceScreenBtn" type="button">Screen / Window / Tab</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">Audio Channels</span>
+            <label class="toggle-line" for="micToggle">
+              <span>Microphone Input</span>
+              <input id="micToggle" type="checkbox" />
+            </label>
+            <label class="toggle-line" for="sysAudioToggle">
+              <span>System / Tab Audio</span>
+              <input id="sysAudioToggle" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label class="group-label" for="qualitySelect">Recording Quality</label>
+            <select id="qualitySelect" class="select-field">
+              <option value="720p30">720p · 30 fps · 2.5 Mbps (Free)</option>
+              <option value="1080p30">1080p · 30 fps · 5.0 Mbps (Pro)</option>
+              <option value="1080p60">1080p · 60 fps · 8.0 Mbps (Pro)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              Webcam PiP Overlay
+              <span id="pipProTag" class="pro-tag">Pro</span>
+            </h2>
+          </div>
+
+          <div class="segmented-grid">
+            <button id="pipToggle" type="button" class="btn" aria-pressed="false">Enable Webcam PiP</button>
+            <button id="pipPreviewBtn" type="button" class="btn active" aria-pressed="true">Stage Framing Guide</button>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">Corner Placement</span>
+            <div class="segmented-grid" id="pipCornerGroup">
+              <button type="button" class="btn sm active" data-corner="bottom-right">Bottom Right</button>
+              <button type="button" class="btn sm" data-corner="bottom-left">Bottom Left</button>
+              <button type="button" class="btn sm" data-corner="top-right">Top Right</button>
+              <button type="button" class="btn sm" data-corner="top-left">Top Left</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="group-label">Frame Geometry</span>
+            <div class="segmented-3" id="pipShapeGroup">
+              <button type="button" class="btn sm" data-shape="circle">Circle</button>
+              <button type="button" class="btn sm active" data-shape="rounded">Rounded 4:3</button>
+              <button type="button" class="btn sm" data-shape="wide">Wide 16:9</button>
+            </div>
+          </div>
+
+          <label class="range-block control-group" for="pipScaleRange">
+            <span class="range-label-row">
+              <span>Overlay Scale</span>
+              <span id="pipScaleReadout" class="mono-readout">22%</span>
+            </span>
+            <input id="pipScaleRange" type="range" min="0.12" max="0.36" step="0.02" value="0.22" />
+          </label>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              Saved Profiles
+              <span id="profileProTag" class="pro-tag">Pro</span>
+            </h2>
+          </div>
+          <div class="field-row">
+            <input id="profileNameInput" class="field grow" type="text" maxlength="40" placeholder="Profile name (e.g. Tutorial 1080p)" aria-label="Studio profile name" />
+            <button id="saveProfileBtn" type="button" class="btn sm">Save</button>
+          </div>
+          <div id="profilesList" class="profiles-list">
+            <p class="empty-state">Save PiP corner, shape, and resolution presets locally.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Session Clip Library</h2>
+            <span id="clipCountBadge" class="mono-readout">0 clips</span>
+          </div>
+          <div id="clipList" class="clip-list">
+            <p class="empty-state">Recorded zero-watermark WebM takes appear here for instant replay or download.</p>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="proModalTitle">Framecut Pro — $14.99 Once</h2>
+        <button id="closeProBtn" type="button" class="btn sm" aria-label="Close Pro modal">Close</button>
+      </div>
+      <ul class="feature-list">
+        <li><strong>Always Free:</strong> Unlimited local screen/tab captures, zero watermarks, PNG keyframes, and WebM downloads.</li>
+        <li><strong>Pro Webcam PiP Compositor:</strong> Record live camera overlay in Circle, Rounded 4:3, or Wide 16:9 across all 4 corners.</li>
+        <li><strong>1080p30 &amp; 1080p60 High Bitrate:</strong> Crisp 5–8 Mbps desktop demos directly from your browser.</li>
+        <li><strong>Chapter &amp; Trim Export:</strong> Download trimmed WebVTT (<code>.vtt</code>), Markdown notes, and cut JSON + saved studio profiles.</li>
+      </ul>
+      <div class="prelaunch-box" data-checkout-state="live">
+        <strong>One-Time Lifetime License ($14.99):</strong> No subscription, zero account required. Stripe Checkout redirects straight back to unlock Pro on this browser.
+      </div>
+      <div class="export-bar" style="margin-top:0;margin-bottom:14px;">
+        <a id="buyProLink" class="btn teal" href="https://buy.stripe.com/6oU28r4Sug86edhcdgeQM02" target="_blank" rel="noopener">Buy Pro Lifetime — $14.99</a>
+        <a class="btn" href="mailto:kayla.oneal.dev@gmail.com">Support</a>
+      </div>
+      <div class="field-row">
+        <input id="receiptInput" class="field grow mono-readout" type="text" placeholder="Already purchased? Stripe receipt (cs_live_... / pi_... / 1234-5678)" aria-label="Stripe receipt ID" />
+        <button id="activateProBtn" type="button" class="btn">Activate / Restore</button>
+      </div>
+      <p id="receiptStatus" class="receipt-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>
